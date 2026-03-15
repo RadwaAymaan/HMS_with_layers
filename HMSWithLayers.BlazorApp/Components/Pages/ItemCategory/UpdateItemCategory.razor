@@ -1,0 +1,99 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IItemCategoryService itemCategoryService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/updatecategory/{id:int}"
+
+<h1>Update Category</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="ItemCategory">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Name:
+            <InputText @bind-Value="Model!.CategoryName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.CategoryName)" />
+
+    <div>
+        <label>
+            Reference Number:
+            <InputNumber @bind-Value="Model!.ReferenceNumber" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.ReferenceNumber)" />
+
+    <div>
+        <label>
+            Inventory Id:
+            <InputNumber @bind-Value="Model!.InventoryId" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.InventoryId)" />
+
+    <div>
+        <button type="submit">Submit</button>
+    </div>
+</EditForm>
+
+@code {
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [SupplyParameterFromForm]
+    private ItemCategoryRequestDto? Model { get; set; } = new ItemCategoryRequestDto();
+
+    private string errorMessage;
+
+    private Result<ItemCategoryResponseDto> category;
+
+    /// <summary>
+    /// Initializes the component asynchronously, retrieving the details of the category with the specified ID from the server.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await itemCategoryService.GetCategoryByIdAsync(Id);
+
+        if (result.IsSuccess)
+        {
+            ItemCategoryResponseDto category = result.Value;
+            Model.CategoryName = category.CategoryName;
+            Model.ReferenceNumber = category.ReferenceNumber;
+        }
+    }
+
+    /// <summary>
+    /// Submits the form data to update the category and navigates to the categories page upon success.
+    /// </summary>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result<ItemCategoryResponseDto> result = await itemCategoryService.UpdateCategoryAsync(Id, Model);
+            if (result.IsSuccess)
+            {
+                errorMessage = null;
+                navigationManager.NavigateTo("/categories");
+            }
+            else
+            {
+                errorMessage = "An error occurred"; // Display error message to the user
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred: " + ex.Message;
+        }
+    }
+}

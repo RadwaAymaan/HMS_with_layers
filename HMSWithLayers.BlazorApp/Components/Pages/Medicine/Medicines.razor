@@ -1,0 +1,92 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IMedicineService medicineService
+@page "/medicine"
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+
+
+<PageTitle>Medicines</PageTitle>
+
+<h1>Medicines</h1>
+@if (medicines == null)
+{
+    <p>Loading</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Medical Dosage</th>
+                <th>Update</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in medicines.Value)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.MedicineName</td>
+                    <td>@item.MedicineDescription</td>
+                    <td>@item.MedicineDosage</td>
+                    <td><button class="btn btn-warning" @onclick="@(() => OnEdit(item.Id))">Update</button></td>
+                    <td><button class="btn btn-danger" @onclick="@(async () => await OnDelete(item.Id))">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="nav-item w-auto d-flex align-items-end justify-content-end">
+        <NavLink class="nav-link btn btn-primary fw-bold text-light " href="addmedicine">
+            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Add Medicine
+        </NavLink>
+    </div>
+}
+
+@code {
+    private Result<List<MedicineResponseDto>> medicines;
+
+
+    /// <summary>
+    /// Method invoked when the component is initialized asynchronously.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        medicines = await medicineService.GetAllMedicinesAsync();
+    }
+
+    /// <summary>
+    /// Method invoked when deleting an medicine item.
+    /// </summary>
+    /// <param name="id">The ID of the medicine item to delete.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task OnDelete(int id)
+    {
+        await medicineService.DeleteMedicineAsync(id);
+        await RefreshItems();
+    }
+
+    /// <summary>
+    /// Refreshes the list of medicine items.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task RefreshItems()
+    {
+        medicines = await medicineService.GetAllMedicinesAsync();
+    }
+
+    /// <summary>
+    /// Navigates to the update medicine page for a specific medicine item.
+    /// </summary>
+    /// <param name="id">The ID of the medicine item to update.</param>
+    private void OnEdit(int id)
+    {
+        navigationManager.NavigateTo($"/updatemedicine/{id}");
+    }
+
+}

@@ -1,0 +1,125 @@
+﻿@page "/addEmployee"
+@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IEmployeeService employeeService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+
+<h1>Add Employee</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="Employee">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Email:
+            <InputText @bind-Value="Model!.EmployeeEmail" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.EmployeeEmail)" />
+
+    <div>
+        <label>
+            First Name:
+            <InputText @bind-Value="Model!.EmployeeFirstName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.EmployeeFirstName)" />
+
+    <div>
+        <label>
+            Last Name:
+            <InputText @bind-Value="Model!.EmployeeLastName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.EmployeeLastName)" />
+
+    <div>
+        <label>
+            Phone Number:
+            <InputText @bind-Value="Model!.EmployeePhoneNumber" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.EmployeePhoneNumber)" />
+
+    <div>
+        <label>
+            UserName:
+            <InputText @bind-Value="Model!.UserName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.UserName)" />
+
+    <div>
+        <label>
+            Password:
+            <InputText @bind-Value="Model!.Password" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.Password)" />
+
+    <div>
+        <label>
+            Gender:
+            <InputText @bind-Value="Model!.Gender" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.Gender)" />
+
+    <div>
+        <label>
+            Date Of Birth:
+            <input type="date" @bind="@Model!.DateOfBirth" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.DateOfBirth)" />
+
+    <div>
+        <label>
+            Department Id:
+            <InputNumber @bind-Value="Model!.DepartmentId" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.DepartmentId)" />
+
+    <div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+    </div>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    private EmployeeRequestDto? Model { get; set; } = new EmployeeRequestDto();
+    private string errorMessage;
+
+    /// <summary>
+    /// Submits the form data to add a new employee and navigates to the employees page upon success.
+    /// </summary>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result result = await employeeService.AddEmployeeAsync(Model);
+            if (result.IsSuccess)
+            {
+                errorMessage = null;
+                navigationManager.NavigateTo("/employees");
+            }
+            else
+            {
+                errorMessage = "An error occurred";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred: " + ex.Message;
+        }
+    }
+}

@@ -1,0 +1,70 @@
+﻿@page "/addLabTest"
+@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IMedicalTestService medicalTestService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+
+<h1>Add Lab Test</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="LabTest">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Lab Type:
+            <InputText @bind-Value="Model!.Name" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.Name)" />
+
+    <div>
+        <label>
+            Description:
+            <InputText @bind-Value="Model!.Description" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.Description)" />
+
+    <div>
+        <button type="submit">Submit</button>
+    </div>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    private LabRequestDto? Model { get; set; } = new LabRequestDto();
+    private string errorMessage;
+
+
+    /// <summary>
+    /// Submits the form data to add a new labTest and navigates to the lab tests page upon success.
+    /// </summary>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result result = await medicalTestService.AddLabAsync(Model);
+            if (result.IsSuccess)
+            {
+                errorMessage = null;
+                navigationManager.NavigateTo("/labTests");
+            }
+            else
+            {
+                errorMessage = "An error occurred"; // Display error message to the user
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred: " + ex.Message;
+        }
+    }
+}

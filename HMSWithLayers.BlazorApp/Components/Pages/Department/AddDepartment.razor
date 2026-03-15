@@ -1,0 +1,68 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IDepartmentService departmentService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/addDepartment"
+
+
+<PageTitle>Department</PageTitle>
+
+<h1>
+    Add Department
+</h1>
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="Department">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Department Name:
+            <InputText @bind-Value="Model!.DepartmentName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.DepartmentName)" />
+
+    <div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+    </div>
+</EditForm>
+
+
+@code {
+    [SupplyParameterFromForm]
+    private DepartmentRequestDto? Model { get; set; } = new DepartmentRequestDto();
+    private string errorMessage;
+
+    /// <summary>
+    /// Submits the form data for adding a new department.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result result = await departmentService.AddDepartmentAsync(Model);
+            if (result.IsSuccess)
+            {
+                navigationManager.NavigateTo("/department");
+            }
+            else
+            {
+                errorMessage = "An error occurred";
+            }
+        }
+        catch (Exception e)
+        {
+            errorMessage = "An error occurred " + e.Message;
+
+        }
+    }
+
+}
+

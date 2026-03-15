@@ -1,0 +1,85 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IMedicalTestService medicalTestService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/labTests"
+
+
+
+<h1>Lab Tests</h1>
+
+@if (items == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Update</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in items.Value)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>@item.Description</td>
+                    <td><button @onclick="@(() => OnEdit(item.Id))">Update</button></td>
+                    <td><button @onclick="@(async () => await OnDelete(item.Id))">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="nav-item w-auto d-flex align-items-end justify-content-end">
+        <NavLink class="nav-link btn btn-primary fw-bold text-light " href="addLabTest">
+            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Add Lab Test
+        </NavLink>
+    </div>
+}
+
+@code {
+    private Result<List<LabResponseDto>> items;
+
+    /// <summary>
+    /// Initializes the component asynchronously, loading all lab tests from the server.
+    /// </summary>
+    protected override async Task OnInitializedAsync()
+    {
+        items = await medicalTestService.GetAllLabsAsync();
+    }
+
+    /// <summary>
+    /// Deletes a lab test with the specified ID asynchronously.
+    /// </summary>
+    /// <param name="id">The ID of the lab test to delete.</param>
+    private async Task OnDelete(int id)
+    {
+        await medicalTestService.DeleteLabAsync(id);
+        await RefreshItems();
+    }
+
+    /// <summary>
+    /// Refreshes the list of lab tests by loading them from the server asynchronously.
+    /// </summary>
+    private async Task RefreshItems()
+    {
+        items = await medicalTestService.GetAllLabsAsync();
+    }
+
+    /// <summary>
+    /// Navigates to the page for updating a lab test with the specified ID.
+    /// </summary>
+    /// <param name="id">The ID of the lab test to update.</param>
+    private void OnEdit(int id)
+    {
+        navigationManager.NavigateTo($"/updateLabTest/{id}");
+    }
+}

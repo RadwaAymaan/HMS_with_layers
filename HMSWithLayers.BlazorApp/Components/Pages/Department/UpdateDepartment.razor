@@ -1,0 +1,80 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IDepartmentService departmentService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/updateDepartment/{id:int}"
+<PageTitle>Department </PageTitle>
+<h1>Update Department</h1>
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="Department">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Name:
+            <InputText  @bind-Value="Model!.DepartmentName" />
+        </label>
+    </div>
+    <ValidationMessage For="@(() => Model!.DepartmentName)" />
+    <div>
+        <button class="btn btn-primary " type="submit">Submit</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    [SupplyParameterFromForm]
+    private DepartmentRequestDto? Model { get; set; } = new DepartmentRequestDto();
+    private string errorMessage;
+
+    /// <summary>
+    /// Method invoked when the component is initialized asynchronously.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await departmentService.GetDepartmentByIdAsync(Id);
+
+        if (result.IsSuccess)
+        {
+            DepartmentResponseDto item = result.Value;
+            Model.DepartmentName = item.DepartmentName;
+
+        }
+    }
+
+    /// <summary>
+    /// Submits the form data for updating department information.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result<DepartmentResponseDto> result = await departmentService.UpdateDepartmentAsync(Id, Model);
+            if (result.IsSuccess)
+            {
+                errorMessage = null;
+                navigationManager.NavigateTo("/department");
+            }
+            else
+            {
+                errorMessage = "An error occurred"; // Display error message to the user
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred: " + ex.Message;
+        }
+    }
+
+
+}

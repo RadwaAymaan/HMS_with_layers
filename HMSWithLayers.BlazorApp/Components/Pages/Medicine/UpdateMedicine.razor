@@ -1,0 +1,98 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IMedicineService medicineService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/updatemedicine/{id:int}"
+
+<PageTitle>Update Medicine</PageTitle>
+<h1>Update Medicine</h1>
+@if (errorMessage != null)
+{
+        <div class="alert alert-danger" role="alert">
+        @errorMessage
+         </div>
+}
+
+<EditForm Model="Model" OnValidSubmit="SubmitForm" FormName="Medicine">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div>
+        <label>
+            Name:
+            <InputText @bind-Value="Model!.MedicineName" />
+        </label>
+    </div>
+        <ValidationMessage For="@(() => Model!.MedicineName)" />
+    <div>
+        <label>
+            Description:
+            <InputText @bind-Value="Model!.MedicineDescription" />
+        </label>
+    </div>
+        <ValidationMessage For="@(() => Model!.MedicineDescription)" />
+
+    <div>
+        <label>
+            Dosage:
+            <InputNumber @bind-Value="Model!.MedicineDosage "/>
+        </label>
+    </div>
+        <ValidationMessage For="@(() => Model!.MedicineDosage)" />
+
+    <div>
+        <button type="submit">Submit</button>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    [SupplyParameterFromForm]
+    private MedicineRequestDto? Model { get; set; } = new MedicineRequestDto();
+    private string errorMessage;
+
+    /// <summary>
+    /// Method invoked when the component is initialized asynchronously.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await medicineService.GetMedicineByIdAsync(Id);
+
+        if (result.IsSuccess)
+        {
+            MedicineResponseDto item = result.Value;
+            Model.MedicineName = item.MedicineName;
+            Model.MedicineDescription = item.MedicineDescription;
+            Model.MedicineDosage = item.MedicineDosage;
+        }
+    }
+
+    /// <summary>
+    /// Submits the form data for updating Medicine information.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task SubmitForm()
+    {
+        try
+        {
+            Result<MedicineResponseDto> result = await medicineService.UpdateMedicineAsycn(Id, Model);
+            if (result.IsSuccess)
+            {
+                errorMessage = null;
+                navigationManager.NavigateTo("/medicine");
+            }
+            else
+            {
+                errorMessage = "An error occurred"; // Display error message to the user
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "An error occurred: " + ex.Message;
+        }
+    }
+
+
+}

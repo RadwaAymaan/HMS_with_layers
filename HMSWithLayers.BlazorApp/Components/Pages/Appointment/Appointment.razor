@@ -1,0 +1,91 @@
+﻿@using HMSWithLayers.Application.DTOS
+@using HMSWithLayers.Core.Result
+@inject HMSWithLayers.Application.Contracts.IAppointmentService appointmentService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/appointment"
+<PageTitle>Appointment</PageTitle>
+<h1>Appointments</h1>
+@if (appointments == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Date</th>
+                <th>Doctor Name</th>
+                <th>Patient Name</th>
+                <th>Update</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in appointments.Value)
+            {
+                <tr>
+                    <td>@appointment.Id</td>
+                    <td>@appointment.StartTime</td>
+                    <td>@appointment.EndTime</td>
+                    <td>@appointment.Date</td>
+                    <td>@appointment.DoctorName</td>
+                    <td>@appointment.PatientName</td>
+                    <td><button class="btn btn-warning" @onclick="@(() => OnEdit(appointment.Id))">Update</button></td>
+                    <td><button class="btn btn-danger" @onclick="@(async () => await OnDelete(appointment.Id))">Delete</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="nav-item w-auto d-flex align-items-end justify-content-end">
+        <NavLink class="nav-link btn btn-primary fw-bold text-light " href="addappointment">
+            <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Add Appointment
+        </NavLink>
+    </div>
+}
+
+@code {
+    private Result<List<AppointmentResponseDto>> appointments;
+    /// <summary>
+    /// Method invoked when the component is initialized asynchronously.
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+
+    protected override async Task OnInitializedAsync()
+    {
+        appointments = await appointmentService.GetAllAppointmentAsync();
+    }
+    /// <summary>
+    /// Method invoked when deleting a appointment .
+    /// </summary>
+    /// <param name="id">The ID of the appointment to delete.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task OnDelete(int id)
+    {
+        await appointmentService.DeleteAppointmentAsync(id);
+        await RefreshAppointments();
+    }
+    /// <summary>
+    /// Refreshes the list of appointment .
+    /// </summary>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    private async Task RefreshAppointments()
+    {
+        appointments = await appointmentService.GetAllAppointmentAsync();
+    }
+    /// <summary>
+    /// Navigates to the update appointment page for a specific appointment .
+    /// </summary>
+    /// <param name="id">The ID of the appointment to update.</param>
+    private void OnEdit(int id)
+    {
+        navigationManager.NavigateTo($"/updateappointment/{id}");
+    }
+
+}

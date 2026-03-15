@@ -1,0 +1,87 @@
+﻿@using HMSWithLayers.Core.Result
+@using HMSWithLayers.Application.DTOS
+@inject HMSWithLayers.Application.Contracts.IDepartmentService departmentService
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+@page "/department"
+
+<PageTitle>Department</PageTitle>
+
+<h1>Departments</h1>
+
+@if (departments == null)
+{
+	<p>Loading</p>
+}
+else
+{
+	<table class="table">
+		<thead>
+			<tr>
+				<th>Id</th>
+				<th>Name</th>
+				<th>Update</th>
+				<th>Delete</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var item in departments.Value)
+			{
+				<tr>
+					<td>@item.Id</td>
+					<td>@item.DepartmentName</td>
+					<td><button class="btn btn-warning" @onclick="@(() => OnEdit(item.Id))">Update</button></td>
+					<td><button class="btn btn-danger" @onclick="@(async () => await OnDelete(item.Id))">Delete</button></td>
+				</tr>
+			}
+		</tbody>
+	</table>
+	<div class="nav-item w-auto d-flex align-items-end justify-content-end">
+		<NavLink class="nav-link btn btn-primary fw-bold text-light " href="addDepartment">
+			<span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Add Department
+		</NavLink>
+	</div>
+}
+
+@code {
+	private Result<List<DepartmentResponseDto>> departments;
+
+	/// <summary>
+	/// Method invoked when the component is initialized asynchronously.
+	/// </summary>
+	/// <returns>A task that represents the asynchronous operation.</returns>
+	protected override async Task OnInitializedAsync()
+	{
+		departments = await departmentService.GetAllDepartmentsAsync();
+	}
+
+	/// <summary>
+	/// Method invoked when deleting a department .
+	/// </summary>
+	/// <param name="id">The ID of the department to delete.</param>
+	/// <returns>A task that represents the asynchronous operation.</returns>
+	private async Task OnDelete(int id)
+	{
+		await departmentService.DeleteDepartmentAsync(id);
+		await RefreshDepartments();
+	}
+
+	/// <summary>
+	/// Refreshes the list of department .
+	/// </summary>
+	/// <returns>A task that represents the asynchronous operation.</returns>
+	private async Task RefreshDepartments()
+	{
+		departments = await departmentService.GetAllDepartmentsAsync();
+	}
+
+	/// <summary>
+	/// Navigates to the update department page for a specific department .
+	/// </summary>
+	/// <param name="id">The ID of the department to update.</param>
+	private void OnEdit(int id)
+	{
+		navigationManager.NavigateTo($"/updatedepartment/{id}");
+	}
+}
+
